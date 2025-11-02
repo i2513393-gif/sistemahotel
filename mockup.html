@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>El Plaza </title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#06b6d4; --accent-2:#7c3aed;
+      --glass: rgba(255,255,255,0.03);
+      --radius:12px; --gap:14px; --fg:#e6eef8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071021 0%, #0f1724 100%);color:var(--fg);}
+    .app{display:flex;min-height:100vh;gap:var(--gap)}
+    /* Sidebar */
+    .sidebar{width:260px;padding:20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(6px);border-right:1px solid rgba(255,255,255,0.03)}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700}
+    .brand h1{font-size:18px;margin:0}
+    nav{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .navitem{padding:10px;border-radius:10px;display:flex;gap:12px;align-items:center;color:var(--muted);cursor:pointer}
+    .navitem.active{background:linear-gradient(90deg, rgba(6,182,212,0.08), rgba(124,58,237,0.06));color:var(--fg);box-shadow:0 6px 18px rgba(12,20,30,0.4)}
+    .navitem:hover{color:var(--fg)}
+    .navitem .dot{width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,0.06)}
+    .content{flex:1;padding:22px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .search{display:flex;gap:10px;align-items:center;background:var(--glass);padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .search input{background:transparent;border:0;outline:none;color:var(--fg)}
+    .user{display:flex;gap:10px;align-items:center}
+    .avatar{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#334155,#1e293b);display:flex;align-items:center;justify-content:center}
+    /* Cards */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .card h3{margin:0 0 6px 0;color:var(--muted);font-weight:600}
+    .card p{margin:0;font-size:24px;font-weight:700}
+    /* Main area */
+    .panel{display:flex;gap:14px}
+    .left{flex:2}
+    .right{flex:1}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px}
+    th{color:var(--muted);font-weight:600}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#042027}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--fg)}
+    .chip{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:12px}
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center}
+    .modal{background:linear-gradient(180deg,#071322,#0b1b2b);padding:18px;border-radius:12px;width:720px;border:1px solid rgba(255,255,255,0.04)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--fg);outline:none}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    footer{padding:16px;color:var(--muted);font-size:13px;text-align:center}
+    /* Responsive */
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.sidebar{display:none}.app{flex-direction:column}.content{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo_principal.jpg" alt="Logo del Hotel" class="logo-img">
+
+
+        <div>
+          <h1>EL Plaza</h1>
+          <div style="font-size:12px;color:var(--muted)"> </div>
+        </div>
+      </div>
+      <nav id="nav">
+        <div class="navitem active" data-view="dashboard"><div class="dot"></div> Panel</div>
+        <div class="navitem" data-view="reservas"><div class="dot"></div> Reservas</div>
+        <div class="navitem" data-view="clientes"><div class="dot"></div> Clientes</div>
+        <div class="navitem" data-view="habitaciones"><div class="dot"></div> Habitaciones</div>
+        <div class="navitem" data-view="empleados"><div class="dot"></div> Empleados</div>
+        <div class="navitem" data-view="config"><div class="dot"></div> Configuración</div>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.5"></circle></svg><input placeholder="Buscar reservas, clientes o habitaciones..." id="globalSearch"></div>
+        <div class="user"><div style="text-align:right;margin-right:8px"><div style="font-weight:700">Admin Hotel</div><div style="font-size:12px;color:var(--muted)">Administrador</div></div><div class="avatar">AR</div></div>
+      </div>
+
+      <section id="views">
+        <!-- Dashboard -->
+        <div class="view" id="dashboard">
+          <div class="grid">
+            <div class="card"><h3>Ocupación</h3><p id="ocupacion">72%</p></div>
+            <div class="card"><h3>Reservas hoy</h3><p id="resHoy">8</p></div>
+            <div class="card"><h3>Huéspedes activos</h3><p id="huespedes">23</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="left card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">Próximas entradas</h3><div><button class="btn btn-primary" id="openNewReservation">+ Nueva reserva</button></div></div>
+              <table>
+                <thead><tr><th>Reserva</th><th>Huésped</th><th>Habitación</th><th>Check-in</th><th>Check-out</th><th>Estado</th></tr></thead>
+                <tbody id="nextArrivals"></tbody>
+              </table>
+            </div>
+            <div class="right card">
+              <h3>Estado habitaciones</h3>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                <div style="display:flex;justify-content:space-between"><div>Disponibles</div><div class="chip" id="dispCount">12</div></div>
+                <div style="display:flex;justify-content:space-between"><div>Ocupadas</div><div class="chip" id="occCount">8</div></div>
+                <div style="display:flex;justify-content:space-between"><div>En limpieza</div><div class="chip" id="cleanCount">2</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reservas -->
+        <div class="view" id="reservas" style="display:none">
+          <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Reservas</h3><div><button class="btn btn-primary" id="openNewReservation2">+ Nueva reserva</button></div></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>#</th><th>Nombre</th><th>Habitación</th><th>Check-in</th><th>Check-out</th><th>Personas</th><th>Acciones</th></tr></thead>
+              <tbody id="reservasList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Clientes -->
+        <div class="view" id="clientes" style="display:none">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">Clientes</h3><button class="btn btn-ghost" id="addClientBtn">+ Nuevo cliente</button></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Email</th><th>Reservas</th></tr></thead>
+              <tbody id="clientsList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Habitaciones -->
+        <div class="view" id="habitaciones" style="display:none">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">Habitaciones</h3><button class="btn btn-ghost" id="addRoomBtn">+ Nueva habitación</button></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>#</th><th>Tipo</th><th>Precio</th><th>Estado</th><th>Capacidad</th></tr></thead>
+              <tbody id="roomsList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Empleados -->
+        <div class="view" id="empleados" style="display:none">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="margin:0">Empleados</h3><button class="btn btn-ghost" id="addEmpBtn">+ Nuevo empleado</button></div>
+          <div class="card">
+            <table>
+              <thead><tr><th>Nombre</th><th>Cargo</th><th>Teléfono</th><th>Email</th></tr></thead>
+              <tbody id="empsList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Configuración -->
+        <div class="view" id="config" style="display:none">
+          <div class="card"><h3>Configuración del sistema</h3>
+            <div style="margin-top:12px">
+              <label>Nombre del hotel</label>
+              <input id="hotelName" value="El Plaza">
+              <div style="height:12px"></div>
+              <label>Moneda</label>
+              <input id="currency" value="PEN">
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <<!--footer>Mockup interactivo — Guarda este archivo como <strong>mockup.html</strong> en tu proyecto y ábrelo en un navegador. Diseñado para iterar rápidamente.</footer> -->
+    </main>
+  </div>
+
+  <!-- Modal (Nueva reserva) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Nueva reserva</h3>
+      <div style="height:10px"></div>
+      <div class="form-grid">
+        <div>
+          <label>Nombre del huésped</label>
+          <input id="resName">
+        </div>
+        <div>
+          <label>Documento</label>
+          <input id="resDoc">
+        </div>
+        <div>
+          <label>Habitación</label>
+          <select id="resRoom"></select>
+        </div>
+        <div>
+          <label>Personas</label>
+          <input id="resPax" type="number" min="1" value="1">
+        </div>
+        <div>
+          <label>Check-in</label>
+          <input id="resIn" type="date">
+        </div>
+        <div>
+          <label>Check-out</label>
+          <input id="resOut" type="date">
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost" id="cancelModal">Cancelar</button>
+        <button class="btn btn-primary" id="saveRes">Guardar reserva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mock data
+    const rooms = [
+      {id:101,type:'Estándar',price:120,capacity:2,state:'Disponible'},
+      {id:102,type:'Doble',price:180,capacity:3,state:'Ocupada'},
+      {id:201,type:'Suite',price:350,capacity:4,state:'Limpieza'},
+      {id:202,type:'Suite',price:380,capacity:4,state:'Disponible'}
+    ];
+    let reservas = [
+      {id:1,name:'Carlos Peña',room:102,checkin:'2025-11-05',checkout:'2025-11-08',pax:2},
+      {id:2,name:'María Ruiz',room:201,checkin:'2025-11-02',checkout:'2025-11-04',pax:2},
+      {id:3,name:'Luis Gómez',room:202,checkin:'2025-11-10',checkout:'2025-11-12',pax:3}
+    ];
+    const clients = [
+      {name:'Carlos Peña',doc:'72654321',phone:'987654321',email:'c.peña@mail.com',reservas:2},
+      {name:'María Ruiz',doc:'71234567',phone:'987111222',email:'m.ruiz@mail.com',reservas:1}
+    ];
+    const emps = [
+      {name:'Ana Torres',role:'Recepción',phone:'987000111',email:'ana@hotel.com'},
+      {name:'Pedro Salas',role:'Limpieza',phone:'987222333',email:'pedro@hotel.com'}
+    ];
+
+    // Utils
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => document.querySelectorAll(sel);
+
+    function renderDashboard(){
+      $('#ocupacion').textContent = Math.round((reservas.length/ (rooms.length*2))*100) + '%';
+      $('#resHoy').textContent = reservas.filter(r=>r.checkin===new Date().toISOString().slice(0,10)).length;
+      $('#huespedes').textContent = reservas.length;
+      $('#nextArrivals').innerHTML = reservas.map(r=>`<tr><td>#${r.id}</td><td>${r.name}</td><td>${r.room}</td><td>${r.checkin}</td><td>${r.checkout}</td><td><span class="chip">Confirmada</span></td></tr>`).join('');
+      $('#dispCount').textContent = rooms.filter(r=>r.state==='Disponible').length;
+      $('#occCount').textContent = rooms.filter(r=>r.state==='Ocupada').length;
+      $('#cleanCount').textContent = rooms.filter(r=>r.state==='Limpieza').length;
+    }
+
+    function renderLists(){
+      $('#reservasList').innerHTML = reservas.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.room}</td><td>${r.checkin}</td><td>${r.checkout}</td><td>${r.pax}</td><td><button class='btn btn-ghost' onclick='editRes(${r.id})'>Editar</button></td></tr>`).join('');
+      $('#clientsList').innerHTML = clients.map(c=>`<tr><td>${c.name}</td><td>${c.doc}</td><td>${c.phone}</td><td>${c.email}</td><td>${c.reservas}</td></tr>`).join('');
+      $('#roomsList').innerHTML = rooms.map(r=>`<tr><td>${r.id}</td><td>${r.type}</td><td>${r.price}</td><td>${r.state}</td><td>${r.capacity}</td></tr>`).join('');
+      $('#empsList').innerHTML = emps.map(e=>`<tr><td>${e.name}</td><td>${e.role}</td><td>${e.phone}</td><td>${e.email}</td></tr>`).join('');
+
+      // populate room select
+      $('#resRoom').innerHTML = rooms.map(r=>`<option value='${r.id}'>${r.id} — ${r.type}</option>`).join('');
+    }
+
+    // Navigation
+    $$('#nav .navitem').forEach(item=>item.addEventListener('click', ()=>{
+      $$('#nav .navitem').forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+      const view=item.dataset.view;
+      $$('.view').forEach(v=>v.style.display='none');
+      $('#'+view).style.display='block';
+    }));
+
+    // Modal
+    function openModal(){
+      $('#modalBackdrop').style.display='flex';
+      $('#modalTitle').textContent='Nueva reserva';
+      $('#resName').value='';
+      $('#resDoc').value='';
+      $('#resPax').value=1;
+      $('#resIn').value='';
+      $('#resOut').value='';
+    }
+    function closeModal(){
+      $('#modalBackdrop').style.display='none';
+    }
+    $('#openNewReservation').addEventListener('click', openModal);
+    $('#openNewReservation2').addEventListener('click', openModal);
+    $('#cancelModal').addEventListener('click', closeModal);
+    $('#modalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+
+    $('#saveRes').addEventListener('click', ()=>{
+      const id = reservas.length? (Math.max(...reservas.map(r=>r.id))+1):1;
+      const newR = {id, name:$('#resName').value || 'Huésped', room:parseInt($('#resRoom').value), checkin:$('#resIn').value, checkout:$('#resOut').value, pax:parseInt($('#resPax').value)};
+      reservas.push(newR);
+      renderDashboard(); renderLists(); closeModal();
+    });
+
+    function editRes(id){
+      alert('Funcionalidad de edición (mockup) — editar reserva #' + id);
+    }
+
+    // Simple search
+    $('#globalSearch').addEventListener('input', (e)=>{
+      const q=e.target.value.toLowerCase();
+      if(!q){ renderLists(); return; }
+      const fr = reservas.filter(r=>r.name.toLowerCase().includes(q) || String(r.room).includes(q));
+      $('#reservasList').innerHTML = fr.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.room}</td><td>${r.checkin}</td><td>${r.checkout}</td><td>${r.pax}</td><td><button class='btn btn-ghost' onclick='editRes(${r.id})'>Editar</button></td></tr>`).join('');
+    });
+
+    // Initial render
+    renderDashboard(); renderLists();
+
+    // Small guide for keyboard (UX)
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && document.activeElement.tagName!=='INPUT'){
+        e.preventDefault(); $('#globalSearch').focus();
+      }
+      if(e.key==='Escape') closeModal();
+    });
+
+  </script>
+</body>
+</html>
